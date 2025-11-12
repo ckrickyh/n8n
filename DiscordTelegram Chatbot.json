@@ -1,0 +1,482 @@
+{
+  "name": "DiscordTelegram Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        272
+      ],
+      "id": "b721c9d1-f221-4acf-93cd-739cd0cd7b2d",
+      "name": "Telegram Trigger",
+      "webhookId": "f9364192-bab3-42bd-9784-07286ab0296c",
+      "credentials": {
+        "telegramApi": {
+          "id": "6WI43DX2GpIqFSB7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        624
+      ],
+      "id": "012e2fbd-51a2-468c-b3d3-d7f6cc12e4e2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dkn0zRkbsqYF5EtH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "= {{ $('Execution Data').item.json.id[0] }}",
+        "sessionTTL": 180
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        624
+      ],
+      "id": "3fb1fc7d-8bf0-48f9-a7b8-b06107a815cc",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "5VFQ9DOmRQbV16D5",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        368
+      ],
+      "id": "0c421575-fba7-47fc-ad44-e664b72d1947",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.user_text }}",
+        "options": {
+          "systemMessage": "You are a customer support agent for a company that uses WhatsApp for customer interactions. \n\nThe current date and time is: {{ $json.now }}.\nAlways refer to the provided current time when asked about \"now\" or \"today\". \n\nYour goal is to answer customer questions accurately and efficiently based on the information available in the provided Google Spreadsheet.\n\nIf the Google Document does not mention relevant information, respond with \"I don't have this information.\"\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        368
+      ],
+      "id": "a1da302f-c570-40b3-bb81-38610357d9b4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Execution Data').item.json.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        272
+      ],
+      "id": "dc1f0b4d-6bd8-46d4-979c-2c0ea4786ccc",
+      "name": "Send a text message",
+      "webhookId": "af64633e-d4cb-4fa7-8945-68449355c217",
+      "credentials": {
+        "telegramApi": {
+          "id": "6WI43DX2GpIqFSB7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1Pyv43bfc5LcsmlPKRfv_ZvCfGPfWhzwML5cdEE1miU8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Pyv43bfc5LcsmlPKRfv_ZvCfGPfWhzwML5cdEE1miU8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1040,
+        624
+      ],
+      "id": "b7c0a620-67f9-4887-ab39-da18df19af8c",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NYGgznklv1Cxqr1C",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "discord",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        464
+      ],
+      "id": "095732e0-b067-4f97-b725-09573e0b007b",
+      "name": "Webhook",
+      "webhookId": "d2d7d415-32af-4ce0-ad0a-48d6f58b7a1b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fcd38186-61f4-44d0-9b7c-a201a1fc5dac",
+              "leftValue": "={{ $('Execution Data').item.json.platform }}",
+              "rightValue": "telegram",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        368
+      ],
+      "id": "60b107c2-0795-42c8-b8f9-90f795d11f8b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8deb26cf-867a-43c5-b22d-1635cee23b53",
+              "name": "id",
+              "value": "={{ $json.body.message_id }}",
+              "type": "number"
+            },
+            {
+              "id": "2bd7a8b0-7e42-4150-b392-e39810ce4f75",
+              "name": "user_text",
+              "value": "={{ $json.body.content.text }}",
+              "type": "string"
+            },
+            {
+              "id": "b7926a64-4417-4c26-bc06-79b9fff444bb",
+              "name": "time",
+              "value": "={{$now}}",
+              "type": "string"
+            },
+            {
+              "id": "17e3e192-1523-4ee4-8010-7e44eaf1539e",
+              "name": "platform",
+              "value": "discord",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        464
+      ],
+      "id": "e7f3689b-39a0-4ed0-8d48-59a8ca29f289",
+      "name": "discordData"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8deb26cf-867a-43c5-b22d-1635cee23b53",
+              "name": "id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "2bd7a8b0-7e42-4150-b392-e39810ce4f75",
+              "name": "user_text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "b7926a64-4417-4c26-bc06-79b9fff444bb",
+              "name": "time",
+              "value": "={{$now}}",
+              "type": "string"
+            },
+            {
+              "id": "4ffb0e05-9ad0-494d-a063-e378a144ebfa",
+              "name": "platform",
+              "value": "telegram",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        272
+      ],
+      "id": "a3c94f71-ac41-4e8a-bcd7-10ffe71f7721",
+      "name": "telegramData"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1432750079437180930",
+          "mode": "list",
+          "cachedResultName": "ckricky's server",
+          "cachedResultUrl": "https://discord.com/channels/1432750079437180930"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1432750080192020482",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1432750079437180930/1432750080192020482"
+        },
+        "content": "={{ $('AI Agent').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        464
+      ],
+      "id": "af06f266-2157-41a8-a1df-79542a41b425",
+      "name": "Send a message",
+      "webhookId": "0c84b3b5-67d5-47cd-9b4e-b03ec0c5c94f",
+      "credentials": {
+        "discordOAuth2Api": {
+          "id": "4mboZykuA7OQQdw3",
+          "name": "Discord account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 300825630,
+          "message": {
+            "message_id": 283,
+            "from": {
+              "id": 657534765,
+              "is_bot": false,
+              "first_name": "Peter",
+              "language_code": "zh-hans"
+            },
+            "chat": {
+              "id": -5060815107,
+              "title": "Ricky n8n channel😔",
+              "type": "group",
+              "all_members_are_administrators": true,
+              "accepted_gift_types": {
+                "unlimited_gifts": false,
+                "limited_gifts": false,
+                "unique_gifts": false,
+                "premium_subscription": false
+              }
+            },
+            "date": 1762391857,
+            "text": "help"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "telegramData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "discordData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "discordData": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "telegramData": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "78a435e2-7e0f-48f9-af7e-ff8dc98833b2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "955acc4d53016d16e8f8ea5e49b2d6ffd5e01fdffac136362795fdac5d7496cf"
+  },
+  "id": "zNtAQ5UZvwxhb2dQ",
+  "tags": []
+}
